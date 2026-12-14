@@ -1,0 +1,24 @@
+# Growth Tracker 后端服务（Spring Boot）
+# 安装位置: /etc/systemd/system/growth-tracker.service
+# 由 install-env.sh / deploy.sh 自动安装
+
+[Unit]
+Description=Growth Tracker Backend (Spring Boot)
+After=network.target
+
+[Service]
+Type=simple
+User=growth
+Group=growth
+WorkingDirectory=/opt/growth-tracker/current
+# JDBC URL 覆盖为 /opt/growth-tracker/data 绝对路径，保证版本切换与数据解耦；
+# 生产环境禁用 H2 控制台
+ExecStart=/usr/local/java17/bin/java -Xms256m -Xmx512m -jar /opt/growth-tracker/current/app.jar "--spring.datasource.url=jdbc:h2:file:/opt/growth-tracker/data/growthdb;AUTO_SERVER=TRUE;MODE=MySQL;DATABASE_TO_LOWER=TRUE" --spring.h2.console.enabled=false
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/opt/growth-tracker/logs/backend.out.log
+StandardError=append:/opt/growth-tracker/logs/backend.err.log
+
+[Install]
+WantedBy=multi-user.target
