@@ -28,5 +28,6 @@ public class DataController {
     @PostMapping("/import")
     public Map<String, Integer> importAll(@RequestBody ExportDtos.ExportPayload payload) {
         return dataService.importAll(payload);
+
     }
 }
